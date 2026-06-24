@@ -10,7 +10,7 @@ Built for coaches and students preparing for the National Science & Maths Quiz (
 
 - **Admin accounts** — coaches sign up with email + password (no email verification)
 - **Student logins** — admins create username/password accounts for each student
-- **Question bank** — manual entry or AI import from PDF, DOCX, HTML, or Markdown (Gemini)
+- **Question bank** — manual entry or AI import from PDF, DOCX, HTML, or Markdown (Groq by default, Gemini optional)
 - **Contest builder** — assign questions across all 5 NSMQ rounds, publish with session code
 - **Live contest engine** — timers, KaTeX rendering, offline answer queue, realtime ready screen
 - **Admin live monitor** — start/end contest, watch student progress
@@ -65,7 +65,9 @@ Fill in:
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Anon/public key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Service role key (server only) |
 | `STUDENT_SESSION_SECRET` | Long random string for contest session cookies |
-| `GEMINI_API_KEY` | From [Google AI Studio](https://aistudio.google.com/apikey) — must start with `AIza...` |
+| `AI_EXTRACT_PROVIDER` | `groq` (default) or `gemini` |
+| `GROQ_API_KEY` | From [console.groq.com](https://console.groq.com/keys) — starts with `gsk_...` |
+| `GEMINI_API_KEY` | Only if `AI_EXTRACT_PROVIDER=gemini` — from [Google AI Studio](https://aistudio.google.com/apikey) |
 
 ### 4. Run locally
 
@@ -128,7 +130,7 @@ supabase/
 - Next.js 14 (App Router)
 - Tailwind CSS
 - Supabase (Auth, Postgres, Realtime)
-- Google Gemini (document question extraction)
+- Groq / Gemini (document question extraction — switch via `AI_EXTRACT_PROVIDER`)
 - KaTeX, Recharts, `@react-pdf/renderer`
 
 ## Author

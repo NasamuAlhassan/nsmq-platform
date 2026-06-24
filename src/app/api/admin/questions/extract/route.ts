@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
-import { formatGeminiError } from "@/lib/gemini/errors";
-import { extractQuestionsFromFile } from "@/lib/gemini/extract-questions";
-import { detectImportFormat } from "@/lib/gemini/prepare-import";
+import { formatExtractError } from "@/lib/ai-extract/errors";
+import { detectImportFormat, extractQuestionsFromFile } from "@/lib/ai-extract";
 
 export async function POST(request: Request) {
   const admin = await requireAdmin();
@@ -46,7 +45,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ questions, count: questions.length });
   } catch (err) {
-    const message = formatGeminiError(err);
+    const message = formatExtractError(err);
     const status = message.includes("quota") ? 429 : 500;
     return NextResponse.json({ error: message }, { status });
   }
