@@ -1,0 +1,27 @@
+@import "katex/dist/katex.min.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --nsmq-navy: #0d1b2a;
+  --nsmq-gold: #c9a84c;
+  --nsmq-admin-bg: #f0f4f8;
+  --nsmq-contest-bg: #0a0f1e;
+  --nsmq-success: #16a34a;
+  --nsmq-warning: #ea580c;
+  --nsmq-error: #dc2626;
+}
+
+body {
+  @apply antialiased;
+}
+
+.font-heading {
+  font-family: var(--font-heading), system-ui, sans-serif;
+}
+
+.font-body {
+  font-family: var(--font-body), system-ui, sans-serif;
+}
