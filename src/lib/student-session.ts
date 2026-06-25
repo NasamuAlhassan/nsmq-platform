@@ -1,8 +1,9 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
+import { STUDENT_SESSION_COOKIE } from "@/lib/student-session-constants";
 import type { StudentSession } from "@/types/database";
 
-export const STUDENT_SESSION_COOKIE = "nsmq_student_session";
+export { STUDENT_SESSION_COOKIE };
 
 function getSecret() {
   const secret = process.env.STUDENT_SESSION_SECRET;

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
-import { decodeStudentSession, STUDENT_SESSION_COOKIE } from "@/lib/student-session";
+import { STUDENT_SESSION_COOKIE } from "@/lib/student-session-constants";
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -50,9 +50,7 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith("/contest/play")
   ) {
     const token = request.cookies.get(STUDENT_SESSION_COOKIE)?.value;
-    const session = token ? decodeStudentSession(token) : null;
-
-    if (!session) {
+    if (!token) {
       return NextResponse.redirect(new URL("/contest", request.url));
     }
   }

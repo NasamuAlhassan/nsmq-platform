@@ -19,14 +19,23 @@ export function validateGroqApiKey(apiKey: string | undefined): string | null {
   return null;
 }
 
+export function isLikelyGeminiApiKey(apiKey: string): boolean {
+  const trimmed = apiKey.trim();
+  return (
+    trimmed.startsWith("AIza") ||
+    trimmed.startsWith("AQ.") ||
+    trimmed.startsWith("AQ")
+  );
+}
+
 export function validateGeminiApiKey(apiKey: string | undefined): string | null {
   if (!apiKey?.trim()) {
     return "GEMINI_API_KEY is not set in .env.local";
   }
-  if (!apiKey.startsWith("AIza")) {
+  if (!isLikelyGeminiApiKey(apiKey)) {
     return (
-      "GEMINI_API_KEY does not look like a Google AI Studio key (expected AIza...). " +
-      "Create one at https://aistudio.google.com/apikey"
+      "GEMINI_API_KEY format not recognized. Create one at https://aistudio.google.com/apikey " +
+      "(usually starts with AIza... or AQ...)."
     );
   }
   return null;
@@ -73,7 +82,7 @@ export function formatExtractError(err: unknown): string {
   if (raw.includes("API key not valid") || raw.includes("API_KEY_INVALID")) {
     return provider === "groq"
       ? "Invalid GROQ_API_KEY. Create one at https://console.groq.com/keys (starts with gsk_...)."
-      : "Invalid GEMINI_API_KEY. Create one at https://aistudio.google.com/apikey (starts with AIza...).";
+      : "Invalid GEMINI_API_KEY. Create one at https://aistudio.google.com/apikey (AIza... or AQ...).";
   }
 
   if (raw.length > 300) {

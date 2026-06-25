@@ -1,0 +1,1 @@
+export const STUDENT_SESSION_COOKIE = "nsmq_student_session";
