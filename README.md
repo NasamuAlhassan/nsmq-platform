@@ -55,19 +55,20 @@ taskkill /F /IM node.exe
 
 ```bash
 cp .env.local.example .env.local
+# or: cp .env.example .env.local
 ```
 
-Fill in:
+Open `.env.local` and replace every `your-...` placeholder. Templates: `.env.local.example` and `.env.example`.
 
-| Variable | Description |
-|----------|-------------|
-| `NEXT_PUBLIC_SUPABASE_URL` | Project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Anon/public key |
-| `SUPABASE_SERVICE_ROLE_KEY` | Service role key (server only) |
-| `STUDENT_SESSION_SECRET` | Long random string for contest session cookies |
-| `AI_EXTRACT_PROVIDER` | `groq` (default) or `gemini` |
-| `GROQ_API_KEY` | From [console.groq.com](https://console.groq.com/keys) — starts with `gsk_...` |
-| `GEMINI_API_KEY` | Only if `AI_EXTRACT_PROVIDER=gemini` — from [Google AI Studio](https://aistudio.google.com/apikey) |
+| Variable | Placeholder in template | Description |
+|----------|-------------------------|-------------|
+| `NEXT_PUBLIC_SUPABASE_URL` | `https://your-project-id.supabase.co` | Project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `your-supabase-anon-key` | Anon/public key |
+| `SUPABASE_SERVICE_ROLE_KEY` | `your-supabase-service-role-key` | Service role key (server only) |
+| `STUDENT_SESSION_SECRET` | `your-long-random-secret-here` | Long random string for contest session cookies |
+| `AI_EXTRACT_PROVIDER` | `groq` | `groq` (default) or `gemini` — only the active provider’s key is used |
+| `GROQ_API_KEY` | `gsk_your_groq_api_key_here` | [Groq console](https://console.groq.com/keys) — required when provider is `groq` |
+| `GEMINI_API_KEY` | `your_gemini_api_key_here` | [Google AI Studio](https://aistudio.google.com/apikey) — required when provider is `gemini` (`AIza...` or `AQ...`) |
 
 ### 4. Run locally
 
