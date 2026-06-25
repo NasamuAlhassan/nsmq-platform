@@ -21,8 +21,3 @@ export async function extractQuestionsFromFile(
   }
   return extractWithGroq(buffer, fileName, mimeType);
 }
-
-/** @deprecated Use extractQuestionsFromFile */
-export async function extractQuestionsFromPdf(pdfBuffer: Buffer) {
-  return extractQuestionsFromFile(pdfBuffer, "upload.pdf", "application/pdf");
-}

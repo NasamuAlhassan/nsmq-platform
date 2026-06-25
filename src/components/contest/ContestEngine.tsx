@@ -154,17 +154,24 @@ export function ContestEngine() {
     setClueIndex(0);
     setTimedOut(false);
     expiredRef.current = false;
-    setQuestionShownAt(Date.now());
 
     const prevRound = lastRoundRef.current;
-    if (prevRound && prevRound !== currentQuestion.round_type) {
+    const isNewRound = Boolean(prevRound && prevRound !== currentQuestion.round_type);
+    lastRoundRef.current = currentQuestion.round_type;
+
+    if (isNewRound) {
+      // Show the round splash, and don't start the question timer until the
+      // splash clears — otherwise the student silently loses ~1.6s of a round
+      // that may only allow 10s total.
       setRoundSplash(currentQuestion.round_type);
-      const timer = setTimeout(() => setRoundSplash(null), 1600);
-      lastRoundRef.current = currentQuestion.round_type;
+      const timer = setTimeout(() => {
+        setRoundSplash(null);
+        setQuestionShownAt(Date.now());
+      }, 1600);
       return () => clearTimeout(timer);
     }
 
-    lastRoundRef.current = currentQuestion.round_type;
+    setQuestionShownAt(Date.now());
   }, [currentQuestionId, currentQuestion]);
 
   const handleSubmit = useCallback(

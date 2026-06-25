@@ -8,6 +8,7 @@ import {
 } from "@/lib/ai-extract/errors";
 import { detectImportFormat, extractQuestionsFromFile } from "@/lib/ai-extract";
 
+export const runtime = "nodejs";
 export const maxDuration = 120;
 
 export async function POST(request: Request) {

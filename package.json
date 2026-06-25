@@ -17,10 +17,10 @@
     "katex": "^0.16.22",
     "mammoth": "^1.12.0",
     "next": "14.2.35",
-    "pdf-parse": "^2.4.5",
     "react": "^18",
     "react-dom": "^18",
-    "recharts": "^3.9.0"
+    "recharts": "^3.9.0",
+    "unpdf": "^1.6.2"
   },
   "devDependencies": {
     "@swc/helpers": "^0.5.23",

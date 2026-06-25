@@ -1,5 +1,4 @@
 import mammoth from "mammoth";
-import { PDFParse } from "pdf-parse";
 import { truncateDocumentText } from "@/lib/ai-extract/truncate";
 
 export type ImportFormat = "pdf" | "html" | "md" | "docx";
@@ -36,6 +35,19 @@ export type GeminiContentPart =
   | { inlineData: { mimeType: string; data: string } }
   | { text: string };
 
+/**
+ * Extract plain text from a PDF using unpdf — a pure-JS, serverless-safe
+ * pdf.js build with no native dependencies. Loaded lazily so non-PDF imports
+ * never pay the cost of initializing pdf.js (and so the heavy module is only
+ * pulled into the function bundle when a PDF is actually processed).
+ */
+async function pdfToText(buffer: Buffer): Promise<string> {
+  const { extractText, getDocumentProxy } = await import("unpdf");
+  const pdf = await getDocumentProxy(new Uint8Array(buffer));
+  const { text } = await extractText(pdf, { mergePages: true });
+  return Array.isArray(text) ? text.join("\n") : text;
+}
+
 export async function prepareGeminiContent(
   buffer: Buffer,
   format: ImportFormat,
@@ -43,6 +55,8 @@ export async function prepareGeminiContent(
 ): Promise<GeminiContentPart[]> {
   switch (format) {
     case "pdf":
+      // Gemini reads PDFs natively (including scanned/image pages), so send
+      // the raw bytes rather than pre-extracting text.
       return [
         {
           inlineData: {
@@ -90,19 +104,14 @@ export async function prepareTextContent(
 ): Promise<string> {
   switch (format) {
     case "pdf": {
-      const parser = new PDFParse({ data: buffer });
-      try {
-        const result = await parser.getText();
-        const text = result.text?.trim();
-        if (!text) {
-          throw new Error(
-            "Could not read text from this PDF. Try HTML, DOCX, or Markdown instead."
-          );
-        }
-        return finalizeText(fileName, "PDF text", text);
-      } finally {
-        await parser.destroy();
+      const text = (await pdfToText(buffer)).trim();
+      if (!text) {
+        throw new Error(
+          "Could not read any text from this PDF — it may be scanned or image-only. " +
+            "Try exporting it as HTML, DOCX, or Markdown, or switch AI_EXTRACT_PROVIDER to gemini (which can read images)."
+        );
       }
+      return finalizeText(fileName, "PDF text", text);
     }
 
     case "html":

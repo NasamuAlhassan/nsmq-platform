@@ -5,10 +5,15 @@ import type { StudentSession } from "@/types/database";
 
 export { STUDENT_SESSION_COOKIE };
 
+const MIN_SECRET_LENGTH = 16;
+
 function getSecret() {
   const secret = process.env.STUDENT_SESSION_SECRET;
-  if (!secret) {
-    throw new Error("STUDENT_SESSION_SECRET is not configured");
+  if (!secret || secret.trim().length < MIN_SECRET_LENGTH) {
+    throw new Error(
+      `STUDENT_SESSION_SECRET must be set to at least ${MIN_SECRET_LENGTH} characters. ` +
+        "Generate one with: openssl rand -base64 32"
+    );
   }
   return secret;
 }

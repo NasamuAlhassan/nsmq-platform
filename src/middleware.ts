@@ -8,31 +8,15 @@ export async function middleware(request: NextRequest) {
   if (pathname.startsWith("/admin")) {
     const isPublicAdmin =
       pathname === "/admin/login" || pathname === "/admin/signup";
-    const supabaseResponse = await updateSession(request);
 
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const { response, user, configured } = await updateSession(request);
 
-    if (!supabaseUrl || !supabaseKey) {
+    if (!configured) {
       if (!isPublicAdmin) {
         return NextResponse.redirect(new URL("/admin/login", request.url));
       }
-      return supabaseResponse;
+      return response;
     }
-
-    const { createServerClient } = await import("@supabase/ssr");
-    const supabase = createServerClient(supabaseUrl, supabaseKey, {
-      cookies: {
-        getAll() {
-          return request.cookies.getAll();
-        },
-        setAll() {},
-      },
-    });
-
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
 
     if (!user && !isPublicAdmin) {
       return NextResponse.redirect(new URL("/admin/login", request.url));
@@ -42,7 +26,7 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(new URL("/admin", request.url));
     }
 
-    return supabaseResponse;
+    return response;
   }
 
   if (

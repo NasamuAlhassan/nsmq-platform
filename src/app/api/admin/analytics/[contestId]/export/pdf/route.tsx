@@ -6,6 +6,8 @@ import type { RawResponse } from "@/lib/analytics/compute-scores";
 import { requireAdmin } from "@/lib/admin-auth";
 import { createServiceClient } from "@/lib/supabase/server";
 
+export const runtime = "nodejs";
+
 type RouteContext = { params: Promise<{ contestId: string }> };
 
 export async function GET(_request: Request, context: RouteContext) {

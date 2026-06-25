@@ -91,8 +91,3 @@ export function formatExtractError(err: unknown): string {
 
   return raw;
 }
-
-/** @deprecated Use formatExtractError */
-export function formatGeminiError(err: unknown): string {
-  return formatExtractError(err);
-}

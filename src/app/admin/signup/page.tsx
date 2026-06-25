@@ -11,6 +11,7 @@ export default function AdminSignupPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [inviteCode, setInviteCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -22,7 +23,7 @@ export default function AdminSignupPage() {
     const signupResponse = await fetch("/api/auth/admin/signup", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, password }),
+      body: JSON.stringify({ name, email, password, inviteCode }),
     });
 
     const signupData = await signupResponse.json();
@@ -107,6 +108,23 @@ export default function AdminSignupPage() {
             className="input-field mt-1"
           />
           <p className="mt-1 text-xs text-slate-500">At least 8 characters.</p>
+        </div>
+
+        <div>
+          <label htmlFor="inviteCode" className="block text-sm font-medium text-slate-700">
+            Invite code
+          </label>
+          <input
+            id="inviteCode"
+            type="text"
+            required
+            value={inviteCode}
+            onChange={(e) => setInviteCode(e.target.value)}
+            className="input-field mt-1"
+          />
+          <p className="mt-1 text-xs text-slate-500">
+            Required to create a coach account. Set <code>ADMIN_SIGNUP_CODE</code> in your environment.
+          </p>
         </div>
 
         {error && (

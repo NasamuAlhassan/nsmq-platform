@@ -96,12 +96,14 @@ export async function POST(_request: Request, context: RouteContext) {
     (responses ?? []) as RawResponse[]
   );
 
-  for (const [responseId, points] of Array.from(speedRaceScores.entries())) {
-    await supabase
-      .from("responses")
-      .update({ score_awarded: points })
-      .eq("id", responseId);
-  }
+  await Promise.all(
+    Array.from(speedRaceScores.entries()).map(([responseId, points]) =>
+      supabase
+        .from("responses")
+        .update({ score_awarded: points })
+        .eq("id", responseId)
+    )
+  );
 
   const { data: potdRows } = await supabase
     .from("potd_marks")
@@ -119,13 +121,15 @@ export async function POST(_request: Request, context: RouteContext) {
     potdMarks
   );
 
-  for (const [studentId, total] of Array.from(totals.entries())) {
-    await supabase
-      .from("contest_students")
-      .update({ final_score: total })
-      .eq("contest_id", contestId)
-      .eq("student_id", studentId);
-  }
+  await Promise.all(
+    Array.from(totals.entries()).map(([studentId, total]) =>
+      supabase
+        .from("contest_students")
+        .update({ final_score: total })
+        .eq("contest_id", contestId)
+        .eq("student_id", studentId)
+    )
+  );
 
   return NextResponse.json({
     ok: true,

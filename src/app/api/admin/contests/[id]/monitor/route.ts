@@ -61,8 +61,6 @@ export async function GET(_request: Request, context: RouteContext) {
     let connectionStatus: "active" | "idle" | "completed" = "idle";
     if (row.status === "completed") {
       connectionStatus = "completed";
-    } else if (row.status === "active" && answeredCount > 0) {
-      connectionStatus = "active";
     } else if (row.status === "active") {
       connectionStatus = "active";
     }
@@ -82,16 +80,11 @@ export async function GET(_request: Request, context: RouteContext) {
     };
   });
 
-  const { count: loggedIn } = await admin.supabase
-    .from("contest_students")
-    .select("id", { count: "exact", head: true })
-    .eq("contest_id", id);
-
   return NextResponse.json({
     contest,
     students: studentRows,
     stats: {
-      loggedIn: loggedIn ?? 0,
+      loggedIn: studentRows.length,
       totalQuestions: totalQuestions ?? 0,
     },
   });

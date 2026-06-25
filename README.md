@@ -48,6 +48,7 @@ taskkill /F /IM node.exe
 2. Open **SQL Editor** and run migrations in order:
    - `supabase/migrations/001_initial_schema.sql`
    - `supabase/migrations/002_student_auth.sql`
+   - `supabase/migrations/003_security_hardening.sql`
 3. Enable **Realtime** for `contests` and `contest_students` (Database → Replication).
 4. Optional: under **Authentication → Providers → Email**, disable “Confirm email” so sign-in works immediately without verification links.
 
@@ -65,7 +66,8 @@ Open `.env.local` and replace every `your-...` placeholder. Templates: `.env.loc
 | `NEXT_PUBLIC_SUPABASE_URL` | `https://your-project-id.supabase.co` | Project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `your-supabase-anon-key` | Anon/public key |
 | `SUPABASE_SERVICE_ROLE_KEY` | `your-supabase-service-role-key` | Service role key (server only) |
-| `STUDENT_SESSION_SECRET` | `your-long-random-secret-here` | Long random string for contest session cookies |
+| `STUDENT_SESSION_SECRET` | `your-long-random-secret-here` | Long random string (min 16 chars) for contest session cookies |
+| `ADMIN_SIGNUP_CODE` | `choose-a-secret-invite-code` | Invite code required at `/admin/signup`. If unset, public signup is disabled |
 | `AI_EXTRACT_PROVIDER` | `groq` | `groq` (default) or `gemini` — only the active provider’s key is used |
 | `GROQ_API_KEY` | `gsk_your_groq_api_key_here` | [Groq console](https://console.groq.com/keys) — required when provider is `groq` |
 | `GEMINI_API_KEY` | `your_gemini_api_key_here` | [Google AI Studio](https://aistudio.google.com/apikey) — required when provider is `gemini` (`AIza...` or `AQ...`) |
