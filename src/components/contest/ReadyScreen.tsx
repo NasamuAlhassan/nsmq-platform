@@ -97,7 +97,7 @@ export function ReadyScreen({
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center px-6">
+    <main className="flex min-h-[100dvh] flex-col items-center justify-center px-4 pb-safe sm:px-6">
       <div className="w-full max-w-md text-center">
         <p className="text-sm text-nsmq-gold">You are in</p>
         <h1 className="mt-2 font-heading text-3xl font-bold sm:text-4xl">

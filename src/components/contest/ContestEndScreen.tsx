@@ -48,7 +48,7 @@ export function ContestEndScreen({
   const totalAnswered = scorableRounds.reduce((sum, r) => sum + r.total, 0);
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center px-6 py-12">
+    <main className="flex min-h-[100dvh] flex-col items-center justify-center px-4 py-8 pb-safe sm:px-6">
       <div className="w-full max-w-md text-center">
         <p className="text-sm text-nsmq-gold">Contest finished</p>
         <h1 className="mt-2 font-heading text-3xl font-bold sm:text-4xl">

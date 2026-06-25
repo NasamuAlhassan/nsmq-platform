@@ -1,12 +1,29 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
-import { formatExtractError } from "@/lib/ai-extract/errors";
+import {
+  formatExtractError,
+  resolveExtractProvider,
+  validateGeminiApiKey,
+  validateGroqApiKey,
+} from "@/lib/ai-extract/errors";
 import { detectImportFormat, extractQuestionsFromFile } from "@/lib/ai-extract";
+
+export const maxDuration = 120;
 
 export async function POST(request: Request) {
   const admin = await requireAdmin();
   if (!admin) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const provider = resolveExtractProvider();
+  const keyError =
+    provider === "gemini"
+      ? validateGeminiApiKey(process.env.GEMINI_API_KEY)
+      : validateGroqApiKey(process.env.GROQ_API_KEY);
+
+  if (keyError) {
+    return NextResponse.json({ error: keyError }, { status: 400 });
   }
 
   const formData = await request.formData();
@@ -43,10 +60,25 @@ export async function POST(request: Request) {
       file.type
     );
 
+    if (questions.length === 0) {
+      return NextResponse.json(
+        {
+          error:
+            "No questions found in this file. Try a smaller section or add questions manually.",
+        },
+        { status: 422 }
+      );
+    }
+
     return NextResponse.json({ questions, count: questions.length });
   } catch (err) {
     const message = formatExtractError(err);
-    const status = message.includes("quota") ? 429 : 500;
+    const status =
+      message.includes("quota") || message.includes("rate limit")
+        ? 429
+        : message.includes("timed out")
+          ? 504
+          : 500;
     return NextResponse.json({ error: message }, { status });
   }
 }

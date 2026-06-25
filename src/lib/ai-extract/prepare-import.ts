@@ -1,5 +1,6 @@
 import mammoth from "mammoth";
 import { PDFParse } from "pdf-parse";
+import { truncateDocumentText } from "@/lib/ai-extract/truncate";
 
 export type ImportFormat = "pdf" | "html" | "md" | "docx";
 
@@ -76,6 +77,12 @@ export async function prepareGeminiContent(
   }
 }
 
+function finalizeText(fileName: string, label: string, body: string): string {
+  return truncateDocumentText(
+    `Source file: ${fileName} (${label})\n\n${body}`
+  );
+}
+
 export async function prepareTextContent(
   buffer: Buffer,
   format: ImportFormat,
@@ -92,21 +99,21 @@ export async function prepareTextContent(
             "Could not read text from this PDF. Try HTML, DOCX, or Markdown instead."
           );
         }
-        return `Source file: ${fileName} (PDF text)\n\n${text}`;
+        return finalizeText(fileName, "PDF text", text);
       } finally {
         await parser.destroy();
       }
     }
 
     case "html":
-      return `Source file: ${fileName} (HTML with LaTeX math)\n\n${buffer.toString("utf8")}`;
+      return finalizeText(fileName, "HTML with LaTeX math", buffer.toString("utf8"));
 
     case "md":
-      return `Source file: ${fileName} (Markdown with LaTeX math)\n\n${buffer.toString("utf8")}`;
+      return finalizeText(fileName, "Markdown with LaTeX math", buffer.toString("utf8"));
 
     case "docx": {
       const result = await mammoth.convertToHtml({ buffer });
-      return `Source file: ${fileName} (Word document converted to HTML)\n\n${result.value}`;
+      return finalizeText(fileName, "Word document converted to HTML", result.value);
     }
   }
 }

@@ -14,6 +14,9 @@ import {
   retryDelayMs,
   validateGeminiApiKey,
 } from "@/lib/ai-extract/errors";
+import { withTimeout } from "@/lib/ai-extract/timeout";
+
+const EXTRACT_TIMEOUT_MS = 120_000;
 
 const DEFAULT_MODEL_CHAIN = [
   "gemini-2.0-flash-lite",
@@ -42,10 +45,11 @@ async function generateWithModel(
   const genAI = new GoogleGenerativeAI(apiKey);
   const model = genAI.getGenerativeModel({ model: modelName });
 
-  const result = await model.generateContent([
-    ...contentParts,
-    { text: EXTRACTION_PROMPT },
-  ]);
+  const result = await withTimeout(
+    model.generateContent([...contentParts, { text: EXTRACTION_PROMPT }]),
+    EXTRACT_TIMEOUT_MS,
+    `Gemini (${modelName})`
+  );
 
   const text = result.response.text();
   return parseExtractionJson(text);

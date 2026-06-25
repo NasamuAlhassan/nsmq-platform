@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { KatexContent } from "@/components/katex/KatexContent";
 import { ContestEndScreen } from "@/components/contest/ContestEndScreen";
 import { QuestionTimer } from "@/components/contest/QuestionTimer";
+import { RoundSplash } from "@/components/contest/RoundSplash";
 import {
   flushPendingResponses,
   queueResponse,
@@ -44,6 +45,39 @@ type ContestState = {
   student: { id: string; name: string };
 };
 
+function advanceState(
+  prev: ContestState,
+  answeredQuestionId: string
+): ContestState {
+  const answeredIds = new Set(prev.responses.map((r) => r.question_id));
+  answeredIds.add(answeredQuestionId);
+
+  const nextIndex = prev.questions.findIndex((q) => !answeredIds.has(q.id));
+  const isComplete = nextIndex === -1 && prev.questions.length > 0;
+
+  return {
+    ...prev,
+    responses: [
+      ...prev.responses,
+      {
+        question_id: answeredQuestionId,
+        answer_given: null,
+        is_correct: null,
+        score_awarded: null,
+      },
+    ],
+    progress: {
+      ...prev.progress,
+      currentIndex: isComplete ? prev.questions.length : nextIndex,
+      isComplete,
+      currentRound: isComplete
+        ? null
+        : prev.questions[nextIndex]?.round_type ?? null,
+      answeredCount: answeredIds.size,
+    },
+  };
+}
+
 export function ContestEngine() {
   const router = useRouter();
   const [state, setState] = useState<ContestState | null>(null);
@@ -54,44 +88,41 @@ export function ContestEngine() {
   const [clueIndex, setClueIndex] = useState(0);
   const [questionShownAt, setQuestionShownAt] = useState<number>(Date.now());
   const [timedOut, setTimedOut] = useState(false);
+  const [roundSplash, setRoundSplash] = useState<RoundType | null>(null);
+
   const expiredRef = useRef(false);
   const submittingRef = useRef(false);
+  const lastRoundRef = useRef<RoundType | null>(null);
 
-  const loadState = useCallback(async () => {
-    const res = await fetch("/api/contest/state");
+  const loadState = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
+    const res = await fetch("/api/contest/state", { cache: "no-store" });
     const data = await res.json();
     if (!res.ok) {
       setError(data.error ?? "Failed to load contest");
-      setLoading(false);
+      if (!silent) setLoading(false);
       return null;
     }
     setState(data);
-    setLoading(false);
+    if (!silent) setLoading(false);
     return data as ContestState;
   }, []);
 
-  const submitResponse = useCallback(
-    async (payload: QueuedResponse): Promise<boolean> => {
-      try {
-        const res = await fetch("/api/contest/responses", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            questionId: payload.questionId,
-            answerGiven: payload.answerGiven,
-            clueIndex: payload.clueIndex,
-            questionShownAt: payload.questionShownAt,
-            answeredAt: payload.answeredAt,
-            idempotencyKey: payload.idempotencyKey,
-          }),
-        });
-        return res.ok;
-      } catch {
-        return false;
-      }
-    },
-    []
-  );
+  const submitResponse = useCallback(async (payload: QueuedResponse) => {
+    const res = await fetch("/api/contest/responses", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        questionId: payload.questionId,
+        answerGiven: payload.answerGiven,
+        clueIndex: payload.clueIndex,
+        questionShownAt: payload.questionShownAt,
+        answeredAt: payload.answeredAt,
+        idempotencyKey: payload.idempotencyKey,
+      }),
+    });
+    return res.ok;
+  }, []);
 
   useEffect(() => {
     loadState().then((data) => {
@@ -117,59 +148,73 @@ export function ContestEngine() {
   const currentQuestionId = currentQuestion?.id;
 
   useEffect(() => {
-    if (currentQuestionId) {
-      setAnswer("");
-      setClueIndex(0);
-      setTimedOut(false);
-      expiredRef.current = false;
-      setQuestionShownAt(Date.now());
-    }
-  }, [currentQuestionId]);
+    if (!currentQuestion) return;
 
-  async function handleSubmit(
-    answerGiven: string | null,
-    clueIdx: number | null = null
-  ) {
-    if (!state || !currentQuestion || submittingRef.current) return;
+    setAnswer("");
+    setClueIndex(0);
+    setTimedOut(false);
+    expiredRef.current = false;
+    setQuestionShownAt(Date.now());
 
-    submittingRef.current = true;
-    setSubmitting(true);
-    const shownAt = new Date(questionShownAt).toISOString();
-    const answeredAt = new Date().toISOString();
-    const idempotencyKey = `${state.student.id}-${currentQuestion.id}`;
-
-    const payload: QueuedResponse = {
-      questionId: currentQuestion.id,
-      answerGiven,
-      clueIndex: clueIdx,
-      questionShownAt: shownAt,
-      answeredAt,
-      idempotencyKey,
-    };
-
-    const ok = await submitResponse(payload);
-    if (!ok) {
-      queueResponse(payload);
+    const prevRound = lastRoundRef.current;
+    if (prevRound && prevRound !== currentQuestion.round_type) {
+      setRoundSplash(currentQuestion.round_type);
+      const timer = setTimeout(() => setRoundSplash(null), 1600);
+      lastRoundRef.current = currentQuestion.round_type;
+      return () => clearTimeout(timer);
     }
 
-    submittingRef.current = false;
-    setSubmitting(false);
-    await loadState();
-  }
+    lastRoundRef.current = currentQuestion.round_type;
+  }, [currentQuestionId, currentQuestion]);
 
-  function handleExpire() {
+  const handleSubmit = useCallback(
+    async (answerGiven: string | null, clueIdx: number | null = null) => {
+      if (!state || !currentQuestion || submittingRef.current) return;
+
+      submittingRef.current = true;
+      setSubmitting(true);
+
+      const questionId = currentQuestion.id;
+      const shownAt = new Date(questionShownAt).toISOString();
+      const answeredAt = new Date().toISOString();
+      const idempotencyKey = `${state.student.id}-${questionId}`;
+
+      const payload: QueuedResponse = {
+        questionId,
+        answerGiven,
+        clueIndex: clueIdx,
+        questionShownAt: shownAt,
+        answeredAt,
+        idempotencyKey,
+      };
+
+      setState((prev) => (prev ? advanceState(prev, questionId) : prev));
+
+      const ok = await submitResponse(payload);
+      if (!ok) {
+        queueResponse(payload);
+      }
+
+      submittingRef.current = false;
+      setSubmitting(false);
+      void loadState(true);
+    },
+    [state, currentQuestion, questionShownAt, submitResponse, loadState]
+  );
+
+  const handleExpire = useCallback(() => {
     if (expiredRef.current || submittingRef.current || !currentQuestion) return;
     expiredRef.current = true;
     setTimedOut(true);
-    handleSubmit(
+    void handleSubmit(
       null,
       currentQuestion.round_type === "riddles" ? clueIndex : null
     );
-  }
+  }, [currentQuestion, clueIndex, handleSubmit]);
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center">
+      <main className="flex min-h-[100dvh] items-center justify-center px-6">
         <p className="text-slate-400">Loading contest…</p>
       </main>
     );
@@ -177,8 +222,8 @@ export function ContestEngine() {
 
   if (error) {
     return (
-      <main className="flex min-h-screen items-center justify-center px-6">
-        <p className="text-nsmq-error">{error}</p>
+      <main className="flex min-h-[100dvh] items-center justify-center px-6">
+        <p className="text-center text-nsmq-error">{error}</p>
       </main>
     );
   }
@@ -187,8 +232,8 @@ export function ContestEngine() {
 
   if (state.contest.status === "published") {
     return (
-      <main className="flex min-h-screen items-center justify-center px-6">
-        <p className="text-slate-300">Waiting for coach to start…</p>
+      <main className="flex min-h-[100dvh] items-center justify-center px-6">
+        <p className="text-center text-slate-300">Waiting for coach to start…</p>
       </main>
     );
   }
@@ -202,9 +247,13 @@ export function ContestEngine() {
     );
   }
 
+  if (roundSplash) {
+    return <RoundSplash round={roundSplash} />;
+  }
+
   if (!currentQuestion) {
     return (
-      <main className="flex min-h-screen items-center justify-center">
+      <main className="flex min-h-[100dvh] items-center justify-center px-6">
         <p className="text-slate-400">No questions assigned.</p>
       </main>
     );
@@ -215,16 +264,16 @@ export function ContestEngine() {
   const progressLabel = `${state.progress.currentIndex + 1} / ${state.progress.totalQuestions}`;
 
   return (
-    <main className="flex min-h-screen flex-col px-4 py-6">
-      <header className="mb-6">
+    <main className="mx-auto flex min-h-[100dvh] w-full max-w-lg flex-col px-4 pb-safe pt-4 sm:px-6">
+      <header className="mb-4 shrink-0">
         <div className="flex items-center justify-between text-sm">
-          <span className="font-medium text-nsmq-gold">{roundLabel}</span>
+          <span className="font-semibold text-nsmq-gold">{roundLabel}</span>
           <span className="text-slate-400">{progressLabel}</span>
         </div>
-        <span className="mt-1 inline-block rounded-full bg-white/10 px-3 py-0.5 text-xs text-slate-300">
+        <span className="mt-2 inline-block rounded-full bg-white/10 px-3 py-1 text-xs text-slate-300">
           {subjectLabel}
         </span>
-        <div className="mt-4">
+        <div className="mt-3">
           <QuestionTimer
             durationSeconds={currentQuestion.time_limit}
             startedAt={questionShownAt}
@@ -233,16 +282,16 @@ export function ContestEngine() {
         </div>
       </header>
 
-      <div className="flex flex-1 flex-col justify-center">
+      <div className="flex min-h-0 flex-1 flex-col justify-center">
         {currentQuestion.round_type === "riddles" && currentQuestion.clues ? (
-          <div className="space-y-4">
+          <div className="space-y-3">
             <p className="text-center text-sm text-slate-400">
               Clue {clueIndex + 1} of {currentQuestion.clues.length}
             </p>
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-6 text-center">
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-6">
               <KatexContent
                 content={currentQuestion.clues[clueIndex] ?? currentQuestion.body}
-                className="text-xl leading-relaxed"
+                className="text-base leading-relaxed sm:text-lg"
               />
             </div>
             {clueIndex < currentQuestion.clues.length - 1 && (
@@ -250,30 +299,30 @@ export function ContestEngine() {
                 type="button"
                 disabled={timedOut || submitting}
                 onClick={() => setClueIndex((i) => i + 1)}
-                className="w-full rounded-xl border border-white/20 py-3 text-sm font-medium text-slate-300"
+                className="min-h-12 w-full rounded-xl border border-white/20 py-3 text-sm font-medium text-slate-300 active:bg-white/5"
               >
                 Next clue
               </button>
             )}
           </div>
         ) : (
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-6 text-center">
+          <div className="rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-6">
             <KatexContent
               content={currentQuestion.body}
-              className="text-xl leading-relaxed"
+              className="text-base leading-relaxed sm:text-lg"
             />
           </div>
         )}
 
         {currentQuestion.round_type === "true_false" ? (
-          <div className="mt-8 grid grid-cols-3 gap-3">
+          <div className="mt-6 grid grid-cols-2 gap-3">
             {(["true", "false"] as const).map((val) => (
               <button
                 key={val}
                 type="button"
                 disabled={timedOut || submitting}
-                onClick={() => handleSubmit(val)}
-                className="rounded-xl bg-nsmq-gold py-4 text-lg font-bold capitalize text-nsmq-navy disabled:opacity-50"
+                onClick={() => void handleSubmit(val)}
+                className="min-h-14 rounded-xl bg-nsmq-gold text-lg font-bold capitalize text-nsmq-navy active:scale-[0.98] disabled:opacity-50"
               >
                 {val}
               </button>
@@ -281,28 +330,30 @@ export function ContestEngine() {
             <button
               type="button"
               disabled={timedOut || submitting}
-              onClick={() => handleSubmit(null)}
-              className="col-span-3 rounded-xl border border-white/20 py-3 text-sm font-medium text-slate-400"
+              onClick={() => void handleSubmit(null)}
+              className="col-span-2 min-h-12 rounded-xl border border-white/20 text-sm font-medium text-slate-400"
             >
               Skip
             </button>
           </div>
         ) : (
-          <div className="mt-8 space-y-3">
+          <div className="mt-6 space-y-3">
             <input
               type="text"
+              inputMode="text"
+              enterKeyHint="send"
               value={answer}
               onChange={(e) => setAnswer(e.target.value)}
               disabled={timedOut || submitting}
               placeholder={
                 currentQuestion.round_type === "potd"
-                  ? "Type your final answer"
+                  ? "Final answer"
                   : "Your answer"
               }
-              className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-4 text-lg text-white outline-none ring-nsmq-gold focus:ring-2 disabled:opacity-50"
+              className="input-field-dark min-h-14 text-base"
               onKeyDown={(e) => {
-                if (e.key === "Enter" && answer.trim()) {
-                  handleSubmit(
+                if (e.key === "Enter" && answer.trim() && !submitting) {
+                  void handleSubmit(
                     answer.trim(),
                     currentQuestion.round_type === "riddles" ? clueIndex : null
                   );
@@ -313,26 +364,26 @@ export function ContestEngine() {
               type="button"
               disabled={timedOut || submitting || !answer.trim()}
               onClick={() =>
-                handleSubmit(
+                void handleSubmit(
                   answer.trim(),
                   currentQuestion.round_type === "riddles" ? clueIndex : null
                 )
               }
-              className="w-full rounded-xl bg-nsmq-gold py-4 text-lg font-bold text-nsmq-navy disabled:opacity-50"
+              className="btn-gold min-h-14 w-full text-base font-bold active:scale-[0.98] disabled:opacity-50"
             >
-              {submitting ? "Submitting…" : "Submit"}
+              {submitting ? "Saving…" : "Submit"}
             </button>
             {currentQuestion.round_type !== "potd" && (
               <button
                 type="button"
                 disabled={timedOut || submitting}
                 onClick={() =>
-                  handleSubmit(
+                  void handleSubmit(
                     null,
                     currentQuestion.round_type === "riddles" ? clueIndex : null
                   )
                 }
-                className="w-full py-2 text-sm text-slate-500"
+                className="min-h-11 w-full text-sm text-slate-500"
               >
                 Skip question
               </button>
@@ -341,8 +392,8 @@ export function ContestEngine() {
         )}
 
         {timedOut && (
-          <p className="mt-4 text-center text-sm text-nsmq-warning">
-            Time&apos;s up — moving to next question
+          <p className="mt-3 text-center text-sm text-nsmq-warning">
+            Time&apos;s up — moving on
           </p>
         )}
       </div>
