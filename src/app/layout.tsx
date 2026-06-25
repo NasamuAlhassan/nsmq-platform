@@ -21,9 +21,12 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "NSMQ Team Selection Platform",
+  title: {
+    default: "NSMQ Team Selection",
+    template: "%s · NSMQ Team Selection",
+  },
   description:
-    "Run NSMQ-format practice contests and make data-driven team selection decisions.",
+    "Run NSMQ-format practice contests, track student performance, and support team selection.",
 };
 
 export default function RootLayout({

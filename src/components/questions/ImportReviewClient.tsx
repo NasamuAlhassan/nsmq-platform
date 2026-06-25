@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ExtractedQuestionCard } from "@/components/questions/ExtractedQuestionCard";
-import type { ExtractedQuestion } from "@/lib/gemini/extract-questions";
+import type { ExtractedQuestion } from "@/lib/ai-extract";
 
 interface ImportReviewClientProps {
   initialQuestions: ExtractedQuestion[];

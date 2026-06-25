@@ -3,19 +3,19 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import type { ExtractedQuestion } from "@/lib/gemini/extract-questions";
+import type { ExtractedQuestion } from "@/lib/ai-extract";
 import {
   detectImportFormat,
   SUPPORTED_IMPORT_ACCEPT,
-} from "@/lib/gemini/prepare-import";
+} from "@/lib/ai-extract";
 
 function formatLabel(file: File): string {
   const format = detectImportFormat(file.name, file.type);
   if (format === "html") return "HTML";
   if (format === "pdf") return "PDF";
-  if (format === "docx") return "DOCX";
+  if (format === "docx") return "Word";
   if (format === "md") return "Markdown";
-  return "Document";
+  return "file";
 }
 
 export function PdfUploadPanel() {
@@ -77,13 +77,13 @@ export function PdfUploadPanel() {
     setExtracting(false);
 
     if (!res.ok) {
-      setError(data.error ?? "Extraction failed");
+      setError(data.error ?? "Could not extract questions from this file.");
       return;
     }
 
     const questions = data.questions as ExtractedQuestion[];
     if (questions.length === 0) {
-      setError("No questions found in this file. Try a different file.");
+      setError("No questions were found. Try a different file or add questions manually.");
       return;
     }
 
@@ -98,18 +98,15 @@ export function PdfUploadPanel() {
     <div className="grid gap-6 lg:grid-cols-2">
       <div className="space-y-4">
         <div className="rounded-xl border-2 border-dashed border-slate-300 bg-white p-8 text-center">
-          <p className="text-sm font-medium text-slate-700">
-            Upload a question file
-          </p>
+          <p className="text-sm font-medium text-nsmq-navy">Upload document</p>
           <p className="mt-1 text-xs text-slate-500">
-            HTML, PDF, DOCX, or Markdown — Gemini extracts structured questions
-            with LaTeX.
+            PDF, Word, HTML, or Markdown with LaTeX math
           </p>
           <input
             type="file"
             accept={SUPPORTED_IMPORT_ACCEPT}
             onChange={handleFileChange}
-            className="mt-4 block w-full text-sm text-slate-600 file:mr-4 file:rounded-lg file:border-0 file:bg-nsmq-navy file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-nsmq-navy/90"
+            className="mt-5 block w-full text-sm text-slate-600 file:mr-4 file:rounded-lg file:border-0 file:bg-nsmq-navy file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-nsmq-navy/90"
           />
         </div>
 
@@ -118,58 +115,29 @@ export function PdfUploadPanel() {
             type="button"
             onClick={handleExtract}
             disabled={extracting}
-            className="w-full rounded-lg bg-nsmq-gold px-5 py-3 text-sm font-semibold text-nsmq-navy hover:bg-nsmq-gold/90 disabled:opacity-50"
+            className="btn-gold w-full py-3 disabled:opacity-50"
           >
             {extracting
-              ? "Extracting questions…"
-              : `Extract questions from ${formatLabel(file)}`}
+              ? "Extracting…"
+              : `Extract from ${formatLabel(file)}`}
           </button>
         )}
 
         {error && (
           <div className="space-y-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-nsmq-error">
             <p>{error}</p>
-            {(error.includes("quota") ||
-              error.includes("rate limit") ||
-              error.includes("GROQ_API_KEY") ||
-              error.includes("GEMINI_API_KEY")) && (
-              <div className="space-y-2 border-t border-red-200 pt-3 text-slate-700">
-                <p className="font-medium">Quick fixes:</p>
-                <ol className="list-decimal space-y-1 pl-5">
-                  <li>
-                    Default provider is Groq — get a key at{" "}
-                    <a
-                      href="https://console.groq.com/keys"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-nsmq-navy underline"
-                    >
-                      console.groq.com
-                    </a>{" "}
-                    (<code className="text-xs">gsk_...</code>) and set{" "}
-                    <code className="text-xs">GROQ_API_KEY</code>
-                  </li>
-                  <li>
-                    Or use Gemini: set{" "}
-                    <code className="text-xs">AI_EXTRACT_PROVIDER=gemini</code>{" "}
-                    and <code className="text-xs">GEMINI_API_KEY=...</code>
-                  </li>
-                  <li>Restart <code className="text-xs">npm run dev</code></li>
-                </ol>
-                <Link
-                  href="/admin/questions/new"
-                  className="inline-block font-medium text-nsmq-navy underline"
-                >
-                  Or add questions manually →
-                </Link>
-              </div>
-            )}
+            <Link
+              href="/admin/questions/new"
+              className="inline-block font-medium text-nsmq-navy hover:underline"
+            >
+              Add questions manually instead
+            </Link>
           </div>
         )}
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-4">
-        <p className="text-sm font-medium text-slate-700">File preview</p>
+      <div className="card p-4">
+        <p className="text-sm font-medium text-slate-700">Preview</p>
         {previewUrl && (fileFormat === "pdf" || fileFormat === "html") ? (
           <iframe
             src={previewUrl}
@@ -183,11 +151,11 @@ export function PdfUploadPanel() {
           </pre>
         ) : file && fileFormat === "docx" ? (
           <p className="mt-8 text-center text-sm text-slate-400">
-            DOCX preview not available. Click extract to process the document.
+            Word files are processed on upload. Click extract to continue.
           </p>
         ) : (
           <p className="mt-8 text-center text-sm text-slate-400">
-            Select HTML, PDF, DOCX, or Markdown to preview
+            Choose a file to see a preview
           </p>
         )}
       </div>

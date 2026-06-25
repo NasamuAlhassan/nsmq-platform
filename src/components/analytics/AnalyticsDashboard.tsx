@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import {
   Bar,
@@ -27,6 +28,9 @@ const CLUE_COLORS = ["#C9A84C", "#EA580C", "#DC2626", "#6366F1"];
 type ContestOption = { id: string; title: string; session_code: string; status: string };
 
 export function AnalyticsDashboard() {
+  const searchParams = useSearchParams();
+  const contestFromUrl = searchParams.get("contest");
+
   const [contests, setContests] = useState<ContestOption[]>([]);
   const [selectedId, setSelectedId] = useState("");
   const [analytics, setAnalytics] = useState<ContestAnalytics | null>(null);
@@ -44,9 +48,15 @@ export function AnalyticsDashboard() {
           (c: ContestOption) => c.status === "ended" || c.status === "active"
         );
         setContests(ended);
-        if (ended.length > 0) setSelectedId(ended[0].id);
+        if (ended.length === 0) return;
+
+        const preferred = contestFromUrl;
+        const match = preferred
+          ? ended.find((c: ContestOption) => c.id === preferred)
+          : null;
+        setSelectedId(match?.id ?? ended[0].id);
       });
-  }, []);
+  }, [contestFromUrl]);
 
   const loadAnalytics = useCallback(async () => {
     if (!selectedId) return;

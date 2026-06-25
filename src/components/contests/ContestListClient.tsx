@@ -55,18 +55,18 @@ export function ContestListClient() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-heading text-3xl font-bold text-nsmq-navy">
+          <h1 className="font-heading text-2xl font-bold text-nsmq-navy sm:text-3xl">
             Contests
           </h1>
-          <p className="mt-2 text-slate-600">
-            Build 5-round contests, generate session codes, and publish for
-            students.
+          <p className="mt-2 text-sm text-slate-600 sm:text-base">
+            Build sessions, assign questions to each round, and publish a code
+            for students.
           </p>
         </div>
         <button
           type="button"
           onClick={() => setShowForm(!showForm)}
-          className="rounded-lg bg-nsmq-navy px-4 py-2 text-sm font-semibold text-white hover:bg-nsmq-navy/90"
+          className="btn-primary"
         >
           New contest
         </button>

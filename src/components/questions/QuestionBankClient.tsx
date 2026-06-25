@@ -48,39 +48,32 @@ export function QuestionBankClient() {
           <h1 className="font-heading text-3xl font-bold text-nsmq-navy">
             Question Bank
           </h1>
-          <p className="mt-2 text-slate-600">
-            Import from PDF, edit with KaTeX preview, and filter by subject or
-            round.
+          <p className="mt-2 text-sm text-slate-600 sm:text-base">
+            Browse, filter, and edit questions for your contests.
           </p>
         </div>
         <div className="flex gap-2">
-          <Link
-            href="/admin/questions/import"
-            className="rounded-lg border border-nsmq-gold px-4 py-2 text-sm font-semibold text-nsmq-navy hover:bg-nsmq-gold/10"
-          >
-            Import PDF
+          <Link href="/admin/questions/import" className="btn-outline">
+            Import file
           </Link>
-          <Link
-            href="/admin/questions/new"
-            className="rounded-lg bg-nsmq-navy px-4 py-2 text-sm font-semibold text-white hover:bg-nsmq-navy/90"
-          >
+          <Link href="/admin/questions/new" className="btn-primary">
             New question
           </Link>
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-3 rounded-xl border border-slate-200 bg-white p-4">
+      <div className="card flex flex-wrap gap-3 p-4">
         <input
           type="search"
-          placeholder="Search question text…"
+          placeholder="Search questions"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="min-w-[200px] flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          className="input-field min-w-[200px] flex-1"
         />
         <select
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
-          className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          className="input-field w-auto min-w-[140px]"
         >
           <option value="">All subjects</option>
           {SUBJECTS.map((s) => (
@@ -92,7 +85,7 @@ export function QuestionBankClient() {
         <select
           value={roundType}
           onChange={(e) => setRoundType(e.target.value)}
-          className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          className="input-field w-auto min-w-[160px]"
         >
           <option value="">All rounds</option>
           {ROUND_TYPES.map((rt) => (
@@ -107,7 +100,7 @@ export function QuestionBankClient() {
         <p className="text-sm text-slate-500">Loading questions…</p>
       ) : questions.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-500">
-          No questions yet. Import a PDF or create one manually.
+          No questions yet. Import a file or add one manually.
         </div>
       ) : (
         <div className="space-y-3">

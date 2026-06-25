@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ImportReviewClient } from "@/components/questions/ImportReviewClient";
-import type { ExtractedQuestion } from "@/lib/gemini/extract-questions";
+import type { ExtractedQuestion } from "@/lib/ai-extract";
 
 export default function ImportReviewPage() {
   const router = useRouter();

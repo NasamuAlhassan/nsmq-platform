@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { createClient } from "@/lib/supabase/server";
+import type { ContestStatus } from "@/types/database";
 
 export default async function AdminDashboardPage() {
   const supabase = await createClient();
@@ -33,10 +35,10 @@ export default async function AdminDashboardPage() {
     .limit(5);
 
   const kpis = [
-    { label: "Contests run", value: String(contestsRun ?? 0) },
-    { label: "Students tracked", value: String(studentsTracked ?? 0) },
+    { label: "Contests completed", value: String(contestsRun ?? 0) },
+    { label: "Student entries", value: String(studentsTracked ?? 0) },
     {
-      label: "Avg score (month)",
+      label: "Average final score",
       value: avgScore !== null ? String(avgScore) : "—",
     },
   ];
@@ -44,20 +46,17 @@ export default async function AdminDashboardPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="font-heading text-3xl font-bold text-nsmq-navy">
+        <h1 className="font-heading text-2xl font-bold text-nsmq-navy sm:text-3xl">
           Dashboard
         </h1>
-        <p className="mt-2 text-slate-600">
-          Run contests, review analytics, and export reports for coordinators.
+        <p className="mt-2 text-sm text-slate-600 sm:text-base">
+          Overview of recent sessions and team performance.
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-3">
         {kpis.map((kpi) => (
-          <div
-            key={kpi.label}
-            className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
-          >
+          <div key={kpi.label} className="card p-5">
             <p className="text-sm text-slate-500">{kpi.label}</p>
             <p className="mt-2 font-heading text-3xl font-bold text-nsmq-navy">
               {kpi.value}
@@ -66,42 +65,58 @@ export default async function AdminDashboardPage() {
         ))}
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="font-heading text-lg font-semibold text-nsmq-navy">
-          Recent sessions
-        </h2>
+      <div className="card p-6">
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="font-heading text-lg font-semibold text-nsmq-navy">
+            Recent contests
+          </h2>
+          <Link href="/admin/contests" className="text-sm font-medium text-nsmq-navy hover:underline">
+            View all
+          </Link>
+        </div>
+
         {!recentContests || recentContests.length === 0 ? (
           <p className="mt-4 text-sm text-slate-500">
-            No contests yet. Create your first session from the Contests tab.
+            No contests yet.{" "}
+            <Link href="/admin/contests" className="font-medium text-nsmq-navy hover:underline">
+              Create your first draft
+            </Link>
+            .
           </p>
         ) : (
           <ul className="mt-4 divide-y divide-slate-100">
             {recentContests.map((c) => (
               <li
                 key={c.id}
-                className="flex items-center justify-between py-3 text-sm"
+                className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"
               >
-                <div>
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
                   <span className="font-medium text-nsmq-navy">{c.title}</span>
-                  <span className="ml-2 font-mono text-xs text-nsmq-gold">
+                  <span className="font-mono text-xs text-nsmq-gold">
                     {c.session_code}
                   </span>
-                  <span className="ml-2 capitalize text-slate-400">
-                    {c.status}
-                  </span>
+                  <StatusBadge status={c.status as ContestStatus} />
                 </div>
-                <div className="flex gap-3">
+                <div className="flex gap-4">
                   {(c.status === "ended" || c.status === "active") && (
                     <Link
-                      href={`/admin/analytics`}
-                      className="text-nsmq-navy hover:underline"
+                      href={`/admin/analytics?contest=${c.id}`}
+                      className="font-medium text-nsmq-navy hover:underline"
                     >
                       Analytics
                     </Link>
                   )}
+                  {(c.status === "published" || c.status === "active") && (
+                    <Link
+                      href={`/admin/contests/${c.id}/live`}
+                      className="font-medium text-nsmq-success hover:underline"
+                    >
+                      Live
+                    </Link>
+                  )}
                   <Link
                     href={`/admin/contests/${c.id}`}
-                    className="text-slate-500 hover:underline"
+                    className="text-slate-500 hover:text-nsmq-navy hover:underline"
                   >
                     Open
                   </Link>

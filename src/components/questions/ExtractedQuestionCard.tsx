@@ -8,7 +8,7 @@ import {
   SUBJECTS,
   TIME_LIMITS,
 } from "@/lib/constants";
-import type { ExtractedQuestion } from "@/lib/gemini/extract-questions";
+import type { ExtractedQuestion } from "@/lib/ai-extract";
 import type { RoundType, Subject } from "@/types/database";
 
 interface ExtractedQuestionCardProps {

@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/EmptyState";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 
 type StudentRow = {
@@ -8,6 +9,15 @@ type StudentRow = {
   username: string;
   created_at: string;
 };
+
+function generatePassword(): string {
+  const chars = "abcdefghjkmnpqrstuvwxyz23456789";
+  let result = "";
+  for (let i = 0; i < 8; i++) {
+    result += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return result;
+}
 
 export function StudentsClient() {
   const [students, setStudents] = useState<StudentRow[]>([]);
@@ -29,7 +39,7 @@ export function StudentsClient() {
     setLoading(false);
 
     if (!response.ok) {
-      setError(data.error ?? "Unable to load students.");
+      setError(data.error ?? "Could not load students.");
       return;
     }
 
@@ -57,7 +67,7 @@ export function StudentsClient() {
     setCreating(false);
 
     if (!response.ok) {
-      setError(data.error ?? "Unable to create student.");
+      setError(data.error ?? "Could not create student login.");
       return;
     }
 
@@ -69,7 +79,7 @@ export function StudentsClient() {
   }
 
   async function handleDelete(studentId: string, studentName: string) {
-    if (!confirm(`Remove login for ${studentName}?`)) {
+    if (!confirm(`Remove ${studentName}'s login? They will not be able to sign in.`)) {
       return;
     }
 
@@ -79,7 +89,7 @@ export function StudentsClient() {
 
     if (!response.ok) {
       const data = await response.json();
-      setError(data.error ?? "Unable to delete student.");
+      setError(data.error ?? "Could not remove student.");
       return;
     }
 
@@ -89,21 +99,19 @@ export function StudentsClient() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="font-heading text-2xl font-bold text-nsmq-navy">Students</h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Create usernames and passwords for students. They sign in at{" "}
-          <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">/contest</code>{" "}
-          with those credentials, then enter the session code for a published contest.
+        <h1 className="font-heading text-2xl font-bold text-nsmq-navy sm:text-3xl">
+          Students
+        </h1>
+        <p className="mt-2 text-sm text-slate-600 sm:text-base">
+          Create logins for your team. Students use these at student entry along
+          with the session code you publish.
         </p>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-2">
-        <form
-          onSubmit={handleCreate}
-          className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
-        >
+      <div className="grid gap-6 lg:grid-cols-2">
+        <form onSubmit={handleCreate} className="card p-6">
           <h2 className="font-heading text-lg font-semibold text-nsmq-navy">
-            New student login
+            New login
           </h2>
 
           <div className="mt-5 space-y-4">
@@ -117,8 +125,7 @@ export function StudentsClient() {
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none ring-nsmq-gold focus:ring-2"
-                placeholder="Kwame Mensah"
+                className="input-field mt-1"
               />
             </div>
 
@@ -135,19 +142,27 @@ export function StudentsClient() {
                 required
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none ring-nsmq-gold focus:ring-2"
-                placeholder="kwame.mensah"
+                className="input-field mt-1"
                 autoComplete="off"
               />
             </div>
 
             <div>
-              <label
-                htmlFor="student-password"
-                className="block text-sm font-medium text-slate-700"
-              >
-                Password
-              </label>
+              <div className="flex items-center justify-between">
+                <label
+                  htmlFor="student-password"
+                  className="block text-sm font-medium text-slate-700"
+                >
+                  Password
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setPassword(generatePassword())}
+                  className="text-xs font-medium text-nsmq-navy hover:underline"
+                >
+                  Generate
+                </button>
+              </div>
               <input
                 id="student-password"
                 type="text"
@@ -155,17 +170,19 @@ export function StudentsClient() {
                 minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-mono outline-none ring-nsmq-gold focus:ring-2"
-                placeholder="Share this with the student"
+                className="input-field mt-1 font-mono"
                 autoComplete="new-password"
               />
+              <p className="mt-1 text-xs text-slate-500">
+                Share this with the student. Minimum 6 characters.
+              </p>
             </div>
           </div>
 
           {createdCredentials && (
             <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-              <p className="font-medium">Login created — share with the student:</p>
-              <p className="mt-1 font-mono">
+              <p className="font-medium">Login ready — give these to the student:</p>
+              <p className="mt-2 font-mono text-xs leading-relaxed">
                 Username: {createdCredentials.username}
                 <br />
                 Password: {createdCredentials.password}
@@ -182,21 +199,24 @@ export function StudentsClient() {
           <button
             type="submit"
             disabled={creating}
-            className="mt-5 w-full rounded-lg bg-nsmq-navy px-4 py-3 font-medium text-white transition hover:bg-nsmq-navy/90 disabled:opacity-60"
+            className="btn-primary mt-5 w-full"
           >
-            {creating ? "Creating…" : "Create student login"}
+            {creating ? "Creating…" : "Create login"}
           </button>
         </form>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="card p-6">
           <h2 className="font-heading text-lg font-semibold text-nsmq-navy">
-            Student accounts
+            Registered students
           </h2>
 
           {loading ? (
             <p className="mt-4 text-sm text-slate-500">Loading…</p>
           ) : students.length === 0 ? (
-            <p className="mt-4 text-sm text-slate-500">No student logins yet.</p>
+            <EmptyState
+              title="No students yet"
+              description="Create a login above before publishing a contest."
+            />
           ) : (
             <ul className="mt-4 divide-y divide-slate-100">
               {students.map((student) => (
@@ -206,12 +226,12 @@ export function StudentsClient() {
                 >
                   <div>
                     <p className="font-medium text-nsmq-navy">{student.name}</p>
-                    <p className="font-mono text-sm text-slate-500">@{student.username}</p>
+                    <p className="font-mono text-sm text-slate-500">{student.username}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => void handleDelete(student.id, student.name)}
-                    className="text-sm text-red-600 hover:underline"
+                    className="text-sm text-nsmq-error hover:underline"
                   >
                     Remove
                   </button>

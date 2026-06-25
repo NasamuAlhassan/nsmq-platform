@@ -50,11 +50,11 @@ export function ContestEndScreen({
   return (
     <main className="flex min-h-screen flex-col items-center justify-center px-6 py-12">
       <div className="w-full max-w-md text-center">
-        <p className="text-sm uppercase tracking-widest text-nsmq-gold">
-          Contest complete
-        </p>
-        <h1 className="mt-2 font-heading text-4xl font-bold">{studentName}</h1>
-        <p className="mt-4 text-slate-300">Great effort. Here is your summary.</p>
+        <p className="text-sm text-nsmq-gold">Contest finished</p>
+        <h1 className="mt-2 font-heading text-3xl font-bold sm:text-4xl">
+          {studentName}
+        </h1>
+        <p className="mt-4 text-slate-300">Your results for this session.</p>
 
         <div className="mt-8 rounded-2xl border border-white/10 bg-white/5 p-6 text-left">
           <div className="mb-4 border-b border-white/10 pb-4 text-center">

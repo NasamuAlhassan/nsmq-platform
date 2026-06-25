@@ -9,14 +9,14 @@ export default function ImportQuestionsPage() {
           href="/admin/questions"
           className="text-sm text-slate-500 hover:text-nsmq-navy"
         >
-          ← Back to Question Bank
+          ← Question bank
         </Link>
-        <h1 className="mt-2 font-heading text-3xl font-bold text-nsmq-navy">
+        <h1 className="mt-2 font-heading text-2xl font-bold text-nsmq-navy sm:text-3xl">
           Import questions
         </h1>
-        <p className="mt-2 text-slate-600">
-          Upload HTML, PDF, DOCX, or Markdown. Gemini extracts structured
-          questions for review before saving to the bank.
+        <p className="mt-2 text-sm text-slate-600 sm:text-base">
+          Upload a document and review extracted questions before adding them to
+          the bank.
         </p>
       </div>
       <PdfUploadPanel />

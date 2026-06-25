@@ -15,7 +15,7 @@
 }
 
 body {
-  @apply antialiased;
+  @apply antialiased text-slate-900;
 }
 
 .font-heading {
@@ -24,4 +24,30 @@ body {
 
 .font-body {
   font-family: var(--font-body), system-ui, sans-serif;
+}
+
+@layer components {
+  .input-field {
+    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-nsmq-gold focus:ring-2 focus:ring-nsmq-gold/30;
+  }
+
+  .input-field-dark {
+    @apply w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-base text-white outline-none transition placeholder:text-slate-500 focus:border-nsmq-gold focus:ring-2 focus:ring-nsmq-gold/40;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-lg bg-nsmq-navy px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-nsmq-navy/90 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-gold {
+    @apply inline-flex items-center justify-center rounded-lg bg-nsmq-gold px-4 py-2.5 text-sm font-semibold text-nsmq-navy transition hover:bg-nsmq-gold/90 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .card {
+    @apply rounded-xl border border-slate-200 bg-white shadow-sm;
+  }
 }

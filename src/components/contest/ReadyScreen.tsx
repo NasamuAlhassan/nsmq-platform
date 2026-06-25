@@ -99,10 +99,10 @@ export function ReadyScreen({
   return (
     <main className="flex min-h-screen flex-col items-center justify-center px-6">
       <div className="w-full max-w-md text-center">
-        <p className="text-sm uppercase tracking-widest text-nsmq-gold">
-          Welcome
-        </p>
-        <h1 className="mt-2 font-heading text-4xl font-bold">{studentName}</h1>
+        <p className="text-sm text-nsmq-gold">You are in</p>
+        <h1 className="mt-2 font-heading text-3xl font-bold sm:text-4xl">
+          {studentName}
+        </h1>
 
         <div className="mt-10 flex items-center justify-center gap-3">
           <span
@@ -121,10 +121,10 @@ export function ReadyScreen({
 
         <div className="mt-10 rounded-2xl border border-white/10 bg-white/5 p-6 text-left">
           <p className="text-sm font-medium text-slate-400">
-            Students logged in ({roster.length})
+            In the waiting room ({roster.length})
           </p>
           {roster.length === 0 ? (
-            <p className="mt-3 text-sm text-slate-500">You are the first here.</p>
+            <p className="mt-3 text-sm text-slate-500">Waiting for others to join.</p>
           ) : (
             <ul className="mt-3 flex flex-wrap gap-2">
               {roster.map((name) => (

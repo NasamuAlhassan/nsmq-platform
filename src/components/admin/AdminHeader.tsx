@@ -18,16 +18,12 @@ export function AdminHeader({ email }: AdminHeaderProps) {
   }
 
   return (
-    <header className="flex items-center justify-between border-b border-slate-200 bg-white px-8 py-4">
-      <div>
-        <p className="text-sm text-slate-500">Signed in as</p>
-        <p className="font-medium text-nsmq-navy">{email ?? "Admin"}</p>
-      </div>
-      <button
-        type="button"
-        onClick={handleSignOut}
-        className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-      >
+    <header className="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-3.5 lg:px-8">
+      <p className="truncate text-sm text-slate-600">
+        <span className="text-slate-400">Signed in as </span>
+        <span className="font-medium text-nsmq-navy">{email ?? "Coach"}</span>
+      </p>
+      <button type="button" onClick={handleSignOut} className="btn-outline py-2">
         Sign out
       </button>
     </header>
